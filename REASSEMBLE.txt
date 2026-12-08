@@ -1,0 +1,19 @@
+Game2Web Alpha 0.4 source bundle reconstruction
+
+Download these three files from this Git branch:
+- Game2Web_Alpha_0.4.tar.xz.part00
+- Game2Web_Alpha_0.4.tar.xz.part01
+- Game2Web_Alpha_0.4.tar.xz.part02
+
+Windows:
+Open Command Prompt in the download folder and run:
+copy /b Game2Web_Alpha_0.4.tar.xz.part00+Game2Web_Alpha_0.4.tar.xz.part01+Game2Web_Alpha_0.4.tar.xz.part02 Game2Web_Alpha_0.4.tar.xz
+
+Linux/macOS:
+cat Game2Web_Alpha_0.4.tar.xz.part00 Game2Web_Alpha_0.4.tar.xz.part01 Game2Web_Alpha_0.4.tar.xz.part02 > Game2Web_Alpha_0.4.tar.xz
+
+Then extract the .tar.xz archive using 7-Zip, tar, or another compatible archive utility.
+
+The archive contains the Game2Web Alpha 0.4 source folder (index.html, app.js, enigma.js, README.txt).
+
+Note: This is an early alpha. See README.md for compatibility limits and runtime requirements.
