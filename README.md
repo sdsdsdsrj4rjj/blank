@@ -1,6 +1,6 @@
-# Game2Web Alpha 0.6
+# Game2Web Alpha 0.7.1
 
-Game2Web is a browser-based converter prototype for Windows game packages and RPG Maker projects. The current standalone app is **Game2Web_Alpha_0.6.html**.
+Game2Web is a browser-based converter prototype for Windows game packages and RPG Maker projects. The current standalone app is **[Game2Web_Alpha_0.7.1.html](Game2Web_Alpha_0.7.1.html)**.
 
 ## Current prototype
 
@@ -22,9 +22,13 @@ Game2Web is a browser-based converter prototype for Windows game packages and RP
 
 A small mock MV project was exported and opened in Chromium. The test verified the project title, window.onload boot, plugin setup order, and a clickable event handler. This is a smoke test, not a full-game playthrough.
 
-## XP/VX single-file requirements
+## XP/VX single-file behavior and requirements
 
-The XP/VX one-file export embeds the supplied WebAssembly engine and game files. It requires a compiled mkxp-web-jspi runtime ZIP containing the runtime index, mkxp.js, mkxp.wasm, the loader scripts, and gameasync/rgss.rb. The runtime uses JSPI and requires a compatible desktop browser. Some games' Ruby/RGSS scripts need conversion for mruby. VX Ace browser export is not supported.
+- The XP/VX one-file export embeds the supplied WebAssembly engine and game files.
+- Alpha 0.7.1 adds a missing-mapping safeguard that hides the loading spinner, a bounded retry path for failed asset requests, and visible startup diagnostics for JSPI/WebAssembly failures.
+- It requires a compiled mkxp-web-jspi runtime ZIP containing the runtime index, mkxp.js, mkxp.wasm, the loader scripts, and gameasync/rgss.rb.
+- The runtime uses JSPI and requires a compatible desktop browser. Some games' Ruby/RGSS scripts need conversion for mruby. VX Ace browser export is not supported.
+- These loader safeguards have been syntax-checked and exercised with a small mocked asset-loader test, but a full XP game boot still requires a real compiled runtime and game.
 
 ## Important limitations
 
@@ -36,15 +40,17 @@ The XP/VX one-file export embeds the supplied WebAssembly engine and game files.
 
 ## How to use
 
-1. Download Game2Web_Alpha_0.6.html.
+1. Download [Game2Web_Alpha_0.7.1.html](Game2Web_Alpha_0.7.1.html).
 2. Open it in a modern desktop browser.
 3. Import a game folder or ZIP. For a supported Enigma package, import the EXE.
 4. Choose the required export. XP/VX browser and single-file exports need the compiled runtime ZIP first.
 
 ## Runtime references
 
-- XP/VX browser runtime: https://github.com/Dim145/mkxp-web-jspi
+- XP/VX browser runtime source and build instructions: https://github.com/Dim145/mkxp-web-jspi
 - XP/VX/VX Ace native runtime: https://github.com/mkxp-z/mkxp-z
 - RPG Maker 2000/2003 engine: https://github.com/EasyRPG/Player
+
+No prebuilt mkxp-web-jspi runtime ZIP is included. The upstream project currently has no published release archive, and the existing Actions artifacts are unavailable. The engine binaries (mkxp.js and mkxp.wasm) must be built from source.
 
 Game files and third-party runtimes are not bundled. Use only games and runtimes you are authorized to use.
