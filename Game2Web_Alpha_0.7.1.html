@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111318">
+<title>Game2Web Studio — Alpha 0.7.1</title>
+<style>
+:root{color-scheme:dark;--bg:#101217;--panel:#191d25;--panel2:#202631;--line:#343b49;--text:#f3f5f8;--muted:#a5afbd;--accent:#78a9ff;--green:#80d7a4;--warn:#ffd27b;--red:#ff9a9a;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 10% -10%,#263a5e 0%,transparent 60%),var(--bg);color:var(--text);min-height:100vh}
+main{width:min(1050px,calc(100% - 28px));margin:36px auto 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{height:46px;width:46px;border-radius:14px;background:linear-gradient(145deg,#5488dd,#9b6fe2);display:grid;place-items:center;font-size:25px;font-weight:900;box-shadow:0 10px 30px #0005}.brand h1{font-size:23px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}.pill{border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 11px;font-size:12px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.card{background:linear-gradient(180deg,#1b202a,#171b22);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 15px 45px #0002}.card h2{font-size:16px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.55}.drop{border:1px dashed #56647a;border-radius:14px;background:#151a23;padding:25px 15px;text-align:center;cursor:pointer;transition:.15s}.drop.drag{border-color:var(--accent);background:#1b2a42}.drop strong{display:block;margin:8px 0 3px}.drop .sub{color:var(--muted);font-size:12px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}button,.button{border:1px solid #465064;background:#283141;color:var(--text);border-radius:10px;padding:10px 13px;font-size:13px;font-weight:650;cursor:pointer}button.primary{background:#376dc1;border-color:#5d91e3}button.green{background:#245b43;border-color:#438e68}button:disabled{opacity:.42;cursor:not-allowed}input[type=file]{display:none}
+.stat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #2d3440;font-size:13px}.stat:last-child{border:0}.status{border:1px solid var(--line);border-radius:12px;background:#11151c;padding:12px;min-height:88px;margin-top:12px;font-size:12px;white-space:pre-wrap;line-height:1.5;color:#cbd4df;overflow-wrap:anywhere}.good{color:var(--green)}.warning{color:var(--warn)}.bad{color:var(--red)}.tag{font-size:11px;padding:4px 8px;border-radius:999px;background:#2a3547;color:#c9d9f2}.exports{display:grid;grid-template-columns:1fr 1fr;gap:12px}.export{border:1px solid var(--line);border-radius:13px;padding:14px;background:#151a22}.export h3{font-size:14px;margin:0 0 5px}.export p{font-size:12px;color:var(--muted);line-height:1.5;min-height:54px;margin:0 0 12px}.wide{grid-column:1/-1}.bar{height:6px;border-radius:9px;background:#2a303a;overflow:hidden;margin-top:9px;display:none}.bar>i{height:100%;width:0;display:block;background:linear-gradient(90deg,#5793e8,#84d7a4);transition:width .15s}.foot{margin-top:16px;text-align:center;color:#7f8998;font-size:11px;line-height:1.6}.steps{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 15px}.step{border-radius:9px;background:#202734;color:#9caabd;padding:7px 10px;font-size:11px}.step.active{background:#293f62;color:#cde0ff}.notice{padding:10px 12px;border-radius:10px;background:#292416;border:1px solid #66532a;color:#e7d29d;font-size:12px;line-height:1.5;margin-top:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.top{align-items:flex-start}.exports{grid-template-columns:1fr}.export p{min-height:unset}.wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand"><div class="logo">G</div><div><h1>Game2Web Studio</h1><p>Game package analyzer & exporter · Alpha 0.7.1</p></div></div>
+    <div class="pill">Runs locally in your browser · Files stay on your device</div>
+  </div>
+  <div class="steps"><div class="step active">01 · Import</div><div class="step">02 · Detect engine</div><div class="step">03 · Export</div></div>
+  <div class="layout">
+    <section class="card">
+      <h2>Import a game</h2>
+      <p class="muted">Choose a project ZIP, game folder, or Enigma-packed EXE. Enigma files are extracted locally in your browser; nothing is uploaded.</p>
+      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a game ZIP or folder">
+        <div style="font-size:30px">📦</div><strong>Drop a game ZIP here</strong><div class="sub">or click to choose a ZIP, EXE, or project folder</div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="zipBtn">Choose ZIP</button>
+        <button id="exeBtn">Extract Enigma EXE</button>
+        <button id="folderBtn">Choose folder</button>
+      </div>
+      <input type="file" id="zipFile" accept=".zip,application/zip">
+      <input type="file" id="exeFile" accept=".exe,.dll,.bin,application/octet-stream">
+      <input type="file" id="folderFiles" webkitdirectory multiple>
+      <div class="bar" id="progress"><i id="progressFill"></i></div>
+      <div class="status" id="log" role="status" aria-live="polite">No game loaded. Start by selecting a ZIP or project folder.</div>
+    </section>
+    <section class="card">
+      <h2>Detection report</h2>
+      <div class="stat"><span>Game</span><strong id="gameName">—</strong></div>
+      <div class="stat"><span>Packer</span><strong id="packer">—</strong></div>
+      <div class="stat"><span>Engine</span><strong id="engine">—</strong></div>
+      <div class="stat"><span>Project root</span><strong id="root">—</strong></div>
+      <div class="stat"><span>Files found</span><strong id="fileCount">—</strong></div>
+      <div class="stat"><span>Web export</span><strong id="webStatus">Not analyzed</strong></div>
+      <div class="stat"><span>RG34XX export</span><strong id="rgStatus">Not analyzed</strong></div>
+      <div class="notice">Alpha 0.7.1 extracts standard uncompressed Enigma Virtual Box files. MV/MZ single-file exports preserve the original script startup order, project title, plugin setup and click/touch handlers. XP/VX add experimental single-file output when a compiled mkxp-web-jspi runtime ZIP is supplied; Alpha 0.7.1 adds bounded XP/VX asset retries and JSPI startup checks and missing-asset safeguards. XP/VX browser runtime requires JSPI (desktop Chrome/Edge 137+ or Firefox 153+ in the referenced runtime project); mobile browser compatibility is not assumed. RG34XX XP/VX/VX Ace exports use a native ARM64 mkxp-z archive. Unity/Unreal/native C++ are detected but not automatically converted.</div>
+    </section>
+    <section class="card wide">
+      <h2>Export your game</h2>
+      <div class="exports">
+        <div class="export">
+          <h3>🌐 Browser website</h3><p>Creates a static website ZIP. Upload the extracted folder to HTTPS hosting. RPG Maker MV/MZ already include a browser runtime.</p>
+          <button class="green" id="webBtn" disabled>Build web ZIP</button>
+        </div>
+        <div class="export">
+          <h3>📄 Single-file HTML</h3><p>Builds one self-contained HTML file using per-file streaming instead of assembling a second full game archive in memory. MV/MZ works directly; XP/VX use the selected WebAssembly runtime.</p>
+          <button class="green" id="singleBtn" disabled>Build single HTML</button>
+          <p class="muted" style="min-height:unset;margin-top:8px">XP/VX single-file output needs the compiled mkxp-web-JSPI runtime ZIP below. For large exports, Chrome/Edge file-save streaming is preferred.</p>
+        </div>
+        <div class="export">
+          <h3>🎮 RG34XX / PortMaster</h3><p>Packages MV/MZ with an ARM64 NW.js runtime, or XP/VX/VX Ace with an ARM64 mkxp-z runtime. No Box64 is used.</p>
+          <button id="rgBtn" disabled>Build RG34XX ZIP</button>
+          <div class="actions"><button id="runtimeBtn">Select runtime (.tar.gz)</button><span id="runtimeName" class="tag">No runtime added</span></div>
+          <input type="file" id="runtimeFile" accept=".gz,.tgz,.tar.gz,application/gzip">
+        </div>
+        <div class="export wide" id="rgssWebPanel">
+          <h3>🕸️ RPG Maker XP / VX web runtime</h3><p>Upload a compiled mkxp-web-jspi runtime ZIP containing index.html, mkxp.js, mkxp.wasm, the web loader scripts, and gameasync/rgss.rb. It enables both website ZIP and experimental single-file HTML exports for XP/VX. The game data is added separately.</p>
+          <div class="actions"><button id="rgssRuntimeBtn">Choose compiled RGSS web runtime ZIP</button><span id="rgssRuntimeName" class="tag">No RGSS web runtime</span></div>
+          <input type="file" id="rgssRuntimeFile" accept=".zip,application/zip">
+        </div>
+      </div>
+      <div class="status" id="exportLog">Import a project to see compatible exports. XP/VX exports require a separately compiled mkxp-web-jspi runtime ZIP. XP/VX single-file output is experimental and requires a desktop browser with JSPI support.</div>
+    </section>
+  </div>
+  <div class="foot">Game2Web Studio Alpha 0.7.1: Enigma extraction, streamed ZIP output, low-memory single-HTML exports for MV/MZ with parser-time startup and plugin click/touch support, XP/VX single-HTML output with startup diagnostics and missing-asset safeguards using a supplied mkxp-web-JSPI runtime, and PortMaster package templates. aPLib-compressed/legacy Enigma, VX Ace browser runtime, automatic plugin fixes, and hardware validation remain future work. Exported games remain subject to their original licenses.</div>
+</main>
+<script>
+/* Game2Web Enigma Virtual Box VFS reader.
+ * Reads the VFS metadata from the selected File and keeps file payloads lazy.
+ * Current Alpha support: standard (non-legacy) EVB VFS with uncompressed files.
+ */
+(function (root) {
+  'use strict';
+
+  function cleanPart(value) {
+    const part = String(value || '').replace(/\\/g, '/');
+    if (!part || part === '.' || part === '..' || part.includes('/') || part.includes(':')) {
+      throw new Error('Unsafe Enigma path component: ' + part);
+    }
+    return part;
+  }
+
+  async function readBytes(file, start, length) {
+    if (start < 0 || length < 0 || start + length > file.size) {
+      throw new Error('Enigma VFS metadata points outside the EXE.');
+    }
+    return new Uint8Array(await file.slice(start, start + length).arrayBuffer());
+  }
+
+  async function parseEnigmaVfs(file, magicOffset) {
+    const packHeader = await readBytes(file, magicOffset, 4);
+    if (packHeader[0] !== 0x45 || packHeader[1] !== 0x56 || packHeader[2] !== 0x42 || packHeader[3] !== 0) {
+      throw new Error('Enigma signature is invalid.');
+    }
+
+    const mainOffset = magicOffset + 64;
+    const mainBytes = await readBytes(file, mainOffset, 16);
+    const mainView = new DataView(mainBytes.buffer, mainBytes.byteOffset, mainBytes.byteLength);
+    const mainSize = mainView.getUint32(0, true);
+    const rootCount = mainView.getUint32(12, true);
+    if (!rootCount || rootCount > 100000 || mainSize < 16 || mainSize > file.size - mainOffset) {
+      throw new Error('This EVB signature does not contain a valid Enigma VFS header.');
+    }
+
+    // Enigma's external VFS places its first node one byte before the end of
+    // the main-node structure; this mirrors the standard EVB file-table layout.
+    const tableEnd = mainOffset + 16 + mainSize - 12;
+    const dataStart = tableEnd;
+    if (tableEnd <= mainOffset + 16 || tableEnd > file.size) {
+      throw new Error('Enigma VFS table bounds are invalid.');
+    }
+    const table = await readBytes(file, magicOffset, tableEnd - magicOffset);
+    const view = new DataView(table.buffer, table.byteOffset, table.byteLength);
+    let cursor = 64 + 16 - 1;
+    let dataCursor = dataStart;
+    let nodeCount = 0;
+    const entries = [];
+    const compressed = [];
+
+    function requireRange(pos, len, what) {
+      if (pos < 0 || len < 0 || pos + len > table.length) {
+        throw new Error('Truncated Enigma VFS ' + what + '.');
+      }
+    }
+
+    function readNode() {
+      requireRange(cursor, 16, 'node header');
+      const headerSize = view.getUint32(cursor, true);
+      const objectCount = view.getUint32(cursor + 12, true);
+      const nameStart = cursor + 16;
+      let p = nameStart;
+      while (true) {
+        requireRange(p, 2, 'UTF-16 filename');
+        if (view.getUint16(p, true) === 0) break;
+        p += 2;
+      }
+      const name = new TextDecoder('utf-16le').decode(table.subarray(nameStart, p));
+      p += 2;
+      requireRange(p, 1, 'node type');
+      const type = table[p++];
+      nodeCount++;
+      if (nodeCount > 200000) throw new Error('Enigma VFS has too many nodes for this browser build.');
+      if (!Number.isFinite(headerSize) || headerSize < 0) throw new Error('Invalid Enigma node header.');
+
+      if (type === 3) {
+        requireRange(p, 25, 'folder metadata');
+        cursor = p + 25;
+        const safeName = name === '%DEFAULT FOLDER%' ? '' : cleanPart(name);
+        return { type: 'folder', name: safeName, count: objectCount };
+      }
+      if (type === 2) {
+        requireRange(p, 53, 'file metadata');
+        const originalSize = view.getUint32(p + 2, true);
+        const storedSize = view.getUint32(p + 49, true);
+        cursor = p + 53;
+        if (originalSize > 0x7fffffff || storedSize > 0x7fffffff || dataCursor + storedSize > file.size) {
+          throw new Error('Enigma file size/offset is outside supported bounds: ' + name);
+        }
+        const entry = {
+          type: 'file',
+          name: cleanPart(name),
+          path: '',
+          enigma: true,
+          blob: file,
+          offset: dataCursor,
+          usize: originalSize,
+          storedSize,
+          compressed: originalSize !== storedSize
+        };
+        if (entry.compressed) compressed.push(name);
+        dataCursor += storedSize;
+        return entry;
+      }
+      throw new Error('Unsupported Enigma VFS node type ' + type + '.');
+    }
+
+    function walk(count, prefix, depth) {
+      if (depth > 80) throw new Error('Enigma VFS folder nesting is too deep.');
+      for (let i = 0; i < count; i++) {
+        const node = readNode();
+        const path = prefix ? prefix + '/' + node.name : node.name;
+        if (node.type === 'folder') {
+          walk(node.count, path, depth + 1);
+        } else {
+          const safePath = path ? path.split('/').map(cleanPart).join('/') : node.name;
+          node.path = safePath;
+          entries.push(node);
+        }
+      }
+    }
+
+    walk(rootCount, '', 0);
+    if (!entries.length) throw new Error('Enigma VFS contains no files.');
+    if (dataCursor > file.size) throw new Error('Enigma VFS file data exceeds the EXE size.');
+    if (compressed.length) {
+      throw new Error('This Enigma EXE uses aPLib-compressed VFS files (' + compressed.length + ' compressed entries). This Game2Web build currently supports uncompressed Enigma entries; no files were exported.');
+    }
+    return { entries, fileCount: entries.length, dataBytes: dataCursor - dataStart, dataStart, tableEnd };
+  }
+
+  async function findEnigmaVfs(file, onProgress) {
+    const signature = new Uint8Array([0x45, 0x56, 0x42, 0x00]);
+    const chunkSize = 4 * 1024 * 1024;
+    let carry = new Uint8Array(0);
+    let offset = 0;
+    let lastError = null;
+    const tried = new Set();
+
+    while (offset < file.size) {
+      const block = new Uint8Array(await file.slice(offset, Math.min(file.size, offset + chunkSize)).arrayBuffer());
+      const combined = new Uint8Array(carry.length + block.length);
+      combined.set(carry, 0);
+      combined.set(block, carry.length);
+      const baseOffset = offset - carry.length;
+      let searchFrom = 0;
+      while (searchFrom <= combined.length - signature.length) {
+        let hit = -1;
+        outer: for (let i = searchFrom; i <= combined.length - signature.length; i++) {
+          for (let j = 0; j < signature.length; j++) if (combined[i + j] !== signature[j]) continue outer;
+          hit = i; break;
+        }
+        if (hit < 0) break;
+        const absolute = baseOffset + hit;
+        if (absolute >= 0 && !tried.has(absolute)) {
+          tried.add(absolute);
+          try {
+            return await parseEnigmaVfs(file, absolute);
+          } catch (error) {
+            lastError = error;
+          }
+        }
+        searchFrom = hit + 1;
+      }
+      carry = combined.subarray(Math.max(0, combined.length - 3));
+      offset += block.length;
+      if (onProgress) onProgress(offset / file.size * 100);
+    }
+    if (lastError) throw new Error('An Enigma signature was found, but its VFS could not be extracted: ' + lastError.message);
+    throw new Error('No valid Enigma Virtual Box VFS was found in this executable.');
+  }
+
+  root.Game2WebEnigma = { parseEnigmaVfs, findEnigmaVfs };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { parseEnigmaVfs, findEnigmaVfs };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);let source=null, entries=[], project=null, runtimeFile=null, runtimeInfo=null, rgssWebRuntime=null, rgssWebRuntimeEntries=null;
+const enc=new TextEncoder();
+function log(s){$('log').textContent=s}function exlog(s){$('exportLog').textContent=s}
+function progress(p,on=true){$('progress').style.display=on?'block':'none';$('progressFill').style.width=Math.max(0,Math.min(100,p))+'%'}
+function cleanPath(p){p=String(p||'').replace(/\\/g,'/').replace(/^\.\//,'').replace(/^\/+/, '');let parts=p.split('/').filter(x=>x&&x!=='.');if(parts.some(x=>x==='..'))return '';return parts.join('/')}
+function crc32(bytes){let c=0xffffffff;for(let i=0;i<bytes.length;i++){c^=bytes[i];for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0}
+function u16(v){return new Uint8Array([v&255,(v>>>8)&255])}function u32(v){return new Uint8Array([v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255])}
+function cat(parts){return new Blob(parts)}
+async function zipDirectory(file){const tailStart=Math.max(0,file.size-65557),tail=new Uint8Array(await file.slice(tailStart).arrayBuffer());let eocd=-1;for(let i=tail.length-22;i>=0;i--){if(tail[i]===0x50&&tail[i+1]===0x4b&&tail[i+2]===0x05&&tail[i+3]===0x06){eocd=i;break}}if(eocd<0)throw Error('ZIP end directory not found. This may be a split/unsupported ZIP.');const dv=new DataView(tail.buffer,tail.byteOffset,tail.byteLength);const count=dv.getUint16(eocd+10,true),cdSize=dv.getUint32(eocd+12,true),cdOffset=dv.getUint32(eocd+16,true);if(count===0xffff||cdOffset===0xffffffff)throw Error('ZIP64 archive detected. ZIP64 is not supported in this alpha.');const cd=new Uint8Array(await file.slice(cdOffset,cdOffset+cdSize).arrayBuffer());const v=new DataView(cd.buffer,cd.byteOffset,cd.byteLength);let pos=0,out=[];for(let i=0;i<count;i++){if(v.getUint32(pos,true)!==0x02014b50)throw Error('Invalid ZIP central directory.');const flags=v.getUint16(pos+8,true),method=v.getUint16(pos+10,true),crc=v.getUint32(pos+16,true),csize=v.getUint32(pos+20,true),usize=v.getUint32(pos+24,true),nlen=v.getUint16(pos+28,true),elen=v.getUint16(pos+30,true),clen=v.getUint16(pos+32,true),loff=v.getUint32(pos+42,true);const nameBytes=cd.slice(pos+46,pos+46+nlen);const name=new TextDecoder((flags&0x800)?'utf-8':'utf-8',{fatal:false}).decode(nameBytes);const path=cleanPath(name);if(path&&!name.endsWith('/'))out.push({path,blob:file,method,crc,csize,usize,loff,flags});pos+=46+nlen+elen+clen}return out}
+async function entryBytes(e){
+if(e.bytes)return e.bytes instanceof Uint8Array?e.bytes:new Uint8Array(e.bytes);
+if(e.file)return new Uint8Array(await e.file.arrayBuffer());
+if(e.enigma){if(e.compressed)throw Error('Compressed Enigma entry is not supported: '+e.path);return new Uint8Array(await e.blob.slice(e.offset,e.offset+e.usize).arrayBuffer())}
+const h=new Uint8Array(await e.blob.slice(e.loff,e.loff+30).arrayBuffer());const v=new DataView(h.buffer,h.byteOffset,h.byteLength);if(v.getUint32(0,true)!==0x04034b50)throw Error('Bad local ZIP header for '+e.path);const n=v.getUint16(26,true),x=v.getUint16(28,true),start=e.loff+30+n+x,compressed=e.blob.slice(start,start+e.csize);if(e.method===0)return new Uint8Array(await compressed.arrayBuffer());if(e.method===8){if(!('DecompressionStream'in window))throw Error('This browser lacks ZIP deflate support. Use a recent Chrome/Edge/Firefox.');const stream=compressed.stream().pipeThrough(new DecompressionStream('deflate-raw'));const bytes=new Uint8Array(await new Response(stream).arrayBuffer());if(e.usize&&bytes.length!==e.usize)throw Error('Extracted size mismatch: '+e.path);return bytes}throw Error('Unsupported ZIP compression method '+e.method+' for '+e.path)}
+function mapFiles(fileList){return Array.from(fileList).map(f=>({path:cleanPath(f.webkitRelativePath||f.name),file:f})).filter(x=>x.path)}
+function setSource(name,items,packer='None detected'){source={name,items,packer};entries=items;analyze()}
+async function scanExe(file){
+  log('Scanning executable for Enigma Virtual Box data…');progress(0);$('webBtn').disabled=true;$('rgBtn').disabled=true;project=null;source=null;entries=[];
+  try{
+    const result=await window.Game2WebEnigma.findEnigmaVfs(file,p=>progress(p));
+    progress(100);
+    setSource(file.name.replace(/\.exe$/i,''),result.entries,'Enigma Virtual Box — VFS extracted');
+    log('Enigma extraction complete: '+result.fileCount.toLocaleString()+' files indexed ('+(result.dataBytes/1024/1024).toFixed(1)+' MiB of embedded file data). No Windows executable code was run.');
+    exlog('Enigma VFS extracted. If RPG Maker MV/MZ was detected, Browser and RG34XX exports are now enabled.');
+  }catch(err){
+    progress(0,false);
+    $('gameName').textContent=file.name;$('packer').textContent='Enigma / unknown — extraction failed';$('engine').textContent='Not detected';$('root').textContent='—';$('fileCount').textContent='—';$('webStatus').textContent='Needs a supported project';$('rgStatus').textContent='Needs a supported project';
+    log(err.message+'\n\nThis alpha handles standard, uncompressed Enigma Virtual Box VFS files. Enigma aPLib-compressed entries and legacy layouts are not handled yet. For other formats, import the extracted project folder or ZIP.');
+    exlog('EXE was not converted. No Windows code was executed; only its embedded Enigma file table was inspected.');
+  }
+}
+function indexOf(a,s){outer:for(let i=0;i<=a.length-s.length;i++){for(let j=0;j<s.length;j++)if(a[i+j]!==s[j])continue outer;return i}return -1}
+function analyze(){
+ const paths=entries.map(e=>e.path), low=paths.map(p=>p.toLowerCase());
+ let root='',engine='Unknown',packer=source?.packer||'None detected',gameName=source?.name||'Imported project';
+ const findSuffix=s=>low.findIndex(p=>p===s||p.endsWith('/'+s));
+ const rootBefore=(path,suffix)=>path.slice(0,path.length-suffix.length);
+ const idxMV=findSuffix('js/rpg_core.js'),idxMZ=findSuffix('js/rmmz_core.js'),idxSys=findSuffix('data/system.json');
+ const idxXP=findSuffix('data/system.rxdata'),idxVX=findSuffix('data/system.rvdata'),idxVXA=findSuffix('data/system.rvdata2');
+ if(idxMV>=0&&idxSys>=0){engine='RPG Maker MV';root=rootBefore(paths[idxMV],'js/rpg_core.js');}
+ else if(idxMZ>=0&&idxSys>=0){engine='RPG Maker MZ';root=rootBefore(paths[idxMZ],'js/rmmz_core.js');}
+ else if(idxXP>=0){engine='RPG Maker XP';root=rootBefore(paths[idxXP],'data/system.rxdata');}
+ else if(idxVX>=0){engine='RPG Maker VX';root=rootBefore(paths[idxVX],'data/system.rvdata');}
+ else if(idxVXA>=0){engine='RPG Maker VX Ace';root=rootBefore(paths[idxVXA],'data/system.rvdata2');}
+ else if(findSuffix('rpg_rt.ldb')>=0){engine='RPG Maker 2000/2003';}
+ else if(findSuffix('package.json')>=0){engine='NW.js / Node app (needs review)';}
+ else if(findSuffix('unityplayer.dll')>=0){engine='Unity (native; no automatic web conversion)';}
+ if(!source?.packer&&low.some(p=>p.includes('enigma')||p.endsWith('.enigma')))packer='Possible Enigma files';
+ const webBtn=$('webBtn'),singleBtn=$('singleBtn'),rgBtn=$('rgBtn');
+ let canWeb=false,canSingle=false,canRG=false;
+ if(engine==='RPG Maker MV'||engine==='RPG Maker MZ'){
+   canWeb=paths.some(p=>p.toLowerCase()===root.toLowerCase()+'index.html');
+   canSingle=canWeb;
+   canRG=canWeb;
+   $('webStatus').textContent=canWeb?'Ready — native MV/MZ browser runtime':'Missing index.html';
+   $('rgStatus').textContent=canRG?(runtimeInfo?'Runtime ELF checked — device test still needed':'Launcher template; ARM64 NW.js runtime required'):'Missing index.html';
+ }else if(engine==='RPG Maker XP'||engine==='RPG Maker VX'){
+   canWeb=!!rgssWebRuntimeEntries;canSingle=!!rgssWebRuntimeEntries;
+   canRG=runtimeInfo?.kind==='mkxp-z';
+   $('webStatus').textContent=canWeb?'RGSS Web runtime loaded':'Needs compiled mkxp-web-jspi runtime ZIP';
+   $('rgStatus').textContent=canRG?'ARM64 mkxp-z ELF checked — device test still needed':'Needs Linux ARM64 mkxp-z runtime';
+ }else if(engine==='RPG Maker VX Ace'){
+   canWeb=false;canRG=runtimeInfo?.kind==='mkxp-z';
+   $('webStatus').textContent='No VX Ace web adapter bundled';
+   $('rgStatus').textContent=canRG?'ARM64 mkxp-z ELF checked — device test still needed':'Needs Linux ARM64 mkxp-z runtime';
+ }else{
+   $('webStatus').textContent='Not supported by this alpha';$('rgStatus').textContent='No runtime adapter';
+ }
+ webBtn.disabled=!canWeb;singleBtn.disabled=!canSingle;rgBtn.disabled=!canRG;
+ project=(['RPG Maker MV','RPG Maker MZ','RPG Maker XP','RPG Maker VX','RPG Maker VX Ace'].includes(engine))?{engine,root,gameName,paths}:null;
+ $('gameName').textContent=gameName;$('packer').textContent=packer;$('engine').textContent=engine;$('root').textContent=root||'(project root)';$('fileCount').textContent=entries.length.toLocaleString();
+ let status=project?'Project detected. Available export buttons are enabled.':'The engine was identified, but required runtime/build support is missing.';
+ if(engine==='RPG Maker XP'||engine==='RPG Maker VX')status+=' XP/VX web export requires mkxp-web-jspi runtime ZIP; RG34XX export requires ARM64 mkxp-z tar.gz.';
+ if(engine==='RPG Maker VX Ace')status+=' VX Ace browser export is not available in this alpha; RG34XX export requires ARM64 mkxp-z.';
+ log('Analyzed '+entries.length+' files. Detected '+engine+'. '+status);
+}
+async function addZip(file){try{log('Reading ZIP directory…');progress(5);const items=await zipDirectory(file);progress(0,false);if(!items.length)throw Error('No files found in ZIP.');setSource(file.name,items);log('Loaded ZIP index ('+items.length+' files). '+$('engine').textContent+' detected. Files are read individually during export.')}catch(e){progress(0,false);log('Could not read ZIP: '+e.message)}}
+async function addFolder(fileList){const items=mapFiles(fileList);if(!items.length){log('Folder picker returned no files.');return}setSource(items[0].path.split('/')[0]||'Game Folder',items);log('Loaded folder index ('+items.length+' files). '+$('engine').textContent+' detected.')}
+function flattenWebPaths(){const root=project.root||'';return entries.filter(e=>e.path.startsWith(root)).map(e=>({source:e,path:cleanPath(e.path.slice(root.length))})).filter(x=>x.path)}
+const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+async function crcBlob(blob){let crc=0xffffffff;const reader=blob.stream().getReader();try{while(true){const r=await reader.read();if(r.done)break;const b=r.value;for(let i=0;i<b.length;i++)crc=CRC_TABLE[(crc^b[i])&255]^(crc>>>8);}}finally{reader.releaseLock?.();}return (crc^0xffffffff)>>>0;}
+async function getZipPayload(f){
+ if(f.bytes){const blob=new Blob([f.bytes]);return {blob,method:0,csize:blob.size,usize:blob.size,crc:await crcBlob(blob)};}
+ const e=f.source||f;
+ if(e.file){const blob=e.file;return {blob,method:0,csize:blob.size,usize:blob.size,crc:await crcBlob(blob)};}
+ if(e.enigma){if(e.compressed)throw Error('Compressed Enigma entry is not supported: '+e.path);const blob=e.blob.slice(e.offset,e.offset+e.usize);return {blob,method:0,csize:blob.size,usize:blob.size,crc:await crcBlob(blob)};}
+ if(e.blob&&Number.isInteger(e.loff)){
+   if((e.flags||0)&1)throw Error('Encrypted ZIP entry is not supported: '+e.path);
+   if(e.method!==0&&e.method!==8)throw Error('Unsupported ZIP compression method '+e.method+' for '+e.path);
+   const h=new Uint8Array(await e.blob.slice(e.loff,e.loff+30).arrayBuffer());
+   const v=new DataView(h.buffer,h.byteOffset,h.byteLength);
+   if(v.getUint32(0,true)!==0x04034b50)throw Error('Bad local ZIP header for '+e.path);
+   const dataStart=e.loff+30+v.getUint16(26,true)+v.getUint16(28,true);
+   const blob=e.blob.slice(dataStart,dataStart+e.csize);
+   return {blob,method:e.method,csize:e.csize,usize:e.usize,crc:e.crc};
+ }
+ throw Error('Cannot read ZIP source for '+f.path);
+}
+async function makeZipBlob(files){
+ const parts=[],central=[];let offset=0;const total=files.length;
+ for(let i=0;i<total;i++){
+  const f=files[i],name=cleanPath(f.path);if(!name)continue;
+  const nameB=enc.encode(name),data=await getZipPayload(f);
+  if(data.csize>0xffffffff||data.usize>0xffffffff)throw Error('A single file exceeds the non-ZIP64 limit: '+name);
+  const local=cat([u32(0x04034b50),u16(20),u16(0x0800),u16(data.method),u16(0),u16(0),u32(data.crc),u32(data.csize),u32(data.usize),u16(nameB.length),u16(0),nameB]);
+  parts.push(local,data.blob);
+  central.push(cat([u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(data.method),u16(0),u16(0),u32(data.crc),u32(data.csize),u32(data.usize),u16(nameB.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),nameB]));
+  offset+=local.size+data.csize;progress((i+1)/total*100);
+ }
+ const csize=central.reduce((sum,b)=>sum+b.size,0),count=central.length;
+ if(count>65535||offset>0xffffffff||csize>0xffffffff)throw Error('This alpha ZIP writer cannot create ZIP64 exports (>4 GiB or >65,535 entries).');
+ for(const c of central)parts.push(c);
+ parts.push(cat([u32(0x06054b50),u16(0),u16(0),u16(count),u16(count),u32(csize),u32(offset),u16(0)]));
+ return new Blob(parts,{type:'application/zip'});
+}
+async function buildZip(files,filename){const blob=await makeZipBlob(files);const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);progress(0,false);return blob.size}
+async function buildRgssWeb(){
+ if(!project||!['RPG Maker XP','RPG Maker VX'].includes(project.engine))throw Error('The bundled browser RGSS adapter currently supports RPG Maker XP and VX only.');
+ if(!rgssWebRuntimeEntries)throw Error('Choose a compiled mkxp-web-jspi runtime ZIP first.');
+ exlog('Preparing RPG Maker '+(project.engine.endsWith('XP')?'XP':'VX')+' WebAssembly export…');
+ const runtime=rgssWebRuntimeEntries, prefix=runtime.root||'';
+ const runtimeItems=runtime.items.filter(e=>e.path.startsWith(prefix)).map(e=>({source:e,path:cleanPath(e.path.slice(prefix.length))})).filter(x=>x.path);
+ const shim=runtime.items.find(e=>e.path===runtime.shim);
+ if(!runtimeItems.some(x=>x.path.toLowerCase()==='index.html')||!runtimeItems.some(x=>x.path.toLowerCase()==='mkxp.js')||!runtimeItems.some(x=>x.path.toLowerCase()==='mkxp.wasm'))throw Error('The selected runtime ZIP is missing required runtime files after stripping its folder prefix.');
+ const gameFiles=entries.filter(e=>e.path.startsWith(project.root||'')).map(e=>({source:e,path:cleanPath(e.path.slice((project.root||'').length))})).filter(x=>x.path&&!/^.*\.(exe|dll|swf|lnk)$/i.test(x.path)&&!/(^|\/)(thumbs\.db|\.ds_store)$/i.test(x.path));
+ const lower=new Set(gameFiles.map(x=>x.path.toLowerCase()));
+ const script=project.engine==='RPG Maker XP'?'data/scripts.rxdata':'data/scripts.rvdata';
+ if(!lower.has(script))throw Error('Missing '+script+'. Make sure this is a complete RPG Maker project.');
+ if(!lower.has('game.ini'))exlog('Warning: Game.ini was not found; the exported runtime may not boot without it.');
+ // Keep the compiled runtime and its JS/WASM support files, but replace any sample game's data.
+ const files=[];
+ for(const r of runtimeItems){
+   if(/^gameasync\//i.test(r.path)||/^preload\//i.test(r.path))continue;
+   files.push({path:r.path,source:r.source});
+ }
+ // The RGSS compatibility shim is a runtime file, not part of the user's game project.
+ if(shim){files.push({path:'gameasync/rgss.rb',source:shim});}
+ const paths=new Set(['rgss.rb']);
+ for(const g of gameFiles){const dest='gameasync/'+g.path;paths.add(g.path);files.push({path:dest,source:g.source});}
+ // mkxp-web's loader needs both file entries and directory markers in mapping.js.
+ const dirs=new Set(['']);
+ for(const p of paths){const parts=p.split('/');for(let i=1;i<parts.length;i++)dirs.add(parts.slice(0,i).join('/'));}
+ const mapping=[];
+ for(const d of [...dirs].filter(Boolean).sort())mapping.push([d.toLowerCase(),d+'?h=']);
+ for(const p of [...paths].sort())mapping.push([p.replace(/\.[^/.]+$/,'').toLowerCase(),p+'?h=0']);
+ const mappingJs='var mappingArray = '+JSON.stringify(mapping)+';\nvar mapping = {};\nfor (var i = 0; i < mappingArray.length; i++) { mapping[mappingArray[i][0]] = mappingArray[i][1]; }\n';
+ files.push({path:'gameasync/mapping.js',bytes:enc.encode(mappingJs)});
+ files.push({path:'gameasync/bitmap-map.js',bytes:enc.encode('var bitmapSizeMapping = {};\n')});
+ const readme='Game2Web XP/VX browser export\n\nEngine: '+project.engine+'\nRuntime: mkxp-web-jspi WebAssembly (user-supplied compiled runtime).\n\nUpload the entire ZIP contents to HTTPS hosting. Serve .wasm as application/wasm. Do not open index.html using file://.\n\nCompatibility is not guaranteed: the mkxp-web-jspi runtime uses mruby and some games need Ruby/RGSS scripts ported to mruby. Audio formats such as MIDI/WMA may need conversion to OGG/MP3/WAV. VX Ace is not supported by this browser runtime.\n';
+ files.push({path:'GAME2WEB-README.txt',bytes:enc.encode(readme)});
+ const size=await buildZip(files,slug(project.gameName)+'-rgss-web.zip');
+ exlog('XP/VX browser ZIP created ('+(size/1024/1024).toFixed(1)+' MiB). Runtime and game data are combined. Test on HTTPS; game scripts may need mruby compatibility work.');
+}
+async function buildWeb(){
+ if(!project)return;
+ try{$('webBtn').disabled=true;
+  if(project.engine==='RPG Maker XP'||project.engine==='RPG Maker VX'){await buildRgssWeb();return;}
+  if(project.engine!=='RPG Maker MV'&&project.engine!=='RPG Maker MZ')throw Error('No browser exporter for '+project.engine+'.');
+  exlog('Building static browser ZIP…');const files=flattenWebPaths();
+  if(!files.some(x=>x.path.toLowerCase()==='index.html'))throw Error('index.html not found at the detected web root.');
+  files.push({path:'GAME2WEB-README.txt',bytes:enc.encode('Game2Web browser export\n\nUpload the contents of this ZIP to HTTPS hosting. Do not open index.html as file://; RPG Maker uses XHR/fetch for JSON and assets.\nEngine: '+project.engine+'\n\nPlugin compatibility is not automatically patched.\n')});
+  const size=await buildZip(files,slug(project.gameName)+'-web.zip');exlog('Browser website ZIP created ('+(size/1024/1024).toFixed(1)+' MiB). Upload it to HTTPS hosting and open index.html.');
+ }catch(e){exlog('Web export failed: '+e.message)}finally{$('webBtn').disabled=!(project&&(project.engine==='RPG Maker MV'||project.engine==='RPG Maker MZ'||((project.engine==='RPG Maker XP'||project.engine==='RPG Maker VX')&&rgssWebRuntimeEntries)));}
+}
+function slug(s){return (s||'rpgmaker-game').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'rpgmaker-game'}
+function base64Bytes(bytes){let out='';const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)out+=String.fromCharCode(...bytes.subarray(i,Math.min(i+chunk,bytes.length)));return btoa(out)}
+function toUtf16LEBlob(text){const out=new Uint8Array(2+text.length*2);out[0]=0xff;out[1]=0xfe;for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);out[2+i*2]=c&255;out[3+i*2]=c>>>8;}return new Blob([out],{type:'text/html;charset=utf-16le'})}
+function zipAsSafeUnicode(bytes){const safe=[];for(let cp=0x100;cp<=0xffff;cp++){if((cp>=0xd800&&cp<=0xdfff)||cp===0xe000||cp===0xfffe||cp===0xffff||(cp>=0xfdd0&&cp<=0xfdef)||(cp&0xffff)===0xfffe||(cp&0xffff)===0xffff)continue;safe.push(cp)}const count=safe.length,out=[];for(let i=0;i<bytes.length;i+=2){const w=bytes[i]|((bytes[i+1]||0)<<8);if(w<count)out.push(String.fromCharCode(safe[w]));else out.push('\ue000',String.fromCharCode(safe[w-count]))}return out.join('')}
+function mimeForPath(p){const ext=(p.split('.').pop()||'').toLowerCase();return ({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',ogg:'audio/ogg',m4a:'audio/mp4',mp3:'audio/mpeg',wav:'audio/wav',woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',otf:'font/otf',svg:'image/svg+xml',json:'application/json',css:'text/css',js:'text/javascript'})[ext]||'application/octet-stream'}
+function safeScriptJson(value){return JSON.stringify(value).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')}
+function resolveGamePath(from,p){if(/^(data:|blob:|https?:|file:|\/\/)/i.test(p))return null;const clean=decodeURIComponent(String(p).split(/[?#]/)[0]);const base=from.includes('/')?from.slice(0,from.lastIndexOf('/')+1):'';const parts=(base+clean).split('/'),out=[];for(const x of parts){if(!x||x==='.')continue;if(x==='..')out.pop();else out.push(x)}return out.join('/')}
+async function entryStream(e){
+ if(e.file)return e.file.stream();
+ if(e.enigma){if(e.compressed)throw Error('Compressed Enigma entry is not supported: '+e.path);return e.blob.slice(e.offset,e.offset+e.usize).stream();}
+ if(e.blob&&Number.isInteger(e.loff)){
+   if((e.flags||0)&1)throw Error('Encrypted ZIP entry is not supported: '+e.path);
+   const h=new Uint8Array(await e.blob.slice(e.loff,e.loff+30).arrayBuffer());const v=new DataView(h.buffer,h.byteOffset,h.byteLength);
+   if(v.getUint32(0,true)!==0x04034b50)throw Error('Bad local ZIP header for '+e.path);
+   const start=e.loff+30+v.getUint16(26,true)+v.getUint16(28,true),payload=e.blob.slice(start,start+e.csize);
+   if(e.method===0)return payload.stream();
+   if(e.method===8){if(!('DecompressionStream'in window))throw Error('This browser lacks ZIP deflate streaming. Use a recent Chrome/Edge/Firefox.');return payload.stream().pipeThrough(new DecompressionStream('deflate-raw'));}
+   throw Error('Unsupported ZIP compression method '+e.method+' for '+e.path);
+ }
+ if(e.bytes)return new Blob([e.bytes]).stream();
+ throw Error('Cannot stream '+(e.path||'an input file'));
+}
+function base64Chunk(bytes){let binary='';for(let i=0;i<bytes.length;i+=0x6000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(bytes.length,i+0x6000)));return btoa(binary);}
+async function streamAsBase64(stream,write){
+ const reader=stream.getReader();let carry=new Uint8Array(0),total=0;
+ try{while(true){const r=await reader.read();if(r.done)break;const value=r.value;total+=value.length;let joined;if(carry.length){joined=new Uint8Array(carry.length+value.length);joined.set(carry);joined.set(value,carry.length);}else joined=value;const usable=joined.length-(joined.length%3);if(usable)await write(base64Chunk(joined.subarray(0,usable)));carry=usable<joined.length?joined.slice(usable):new Uint8Array(0);}
+  if(carry.length)await write(base64Chunk(carry));
+ }finally{reader.releaseLock?.();}
+ return total;
+}
+async function blobAsBase64(blob){let out='';await streamAsBase64(blob.stream(),part=>{out+=part;});return out;}
+function escapeHtmlAttr(value){return String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function singleFileBootstrap(){
+ 'use strict';
+ const nodes=Array.from(document.querySelectorAll('script[type="application/x-game2web-resource"]'));
+ const encoded=new Map();for(const n of nodes){const p=normalize(n.getAttribute('data-path'));if(p)encoded.set(p,n);}
+ const blobs=new Map(),urls=new Map();
+ function normalize(input){
+  let raw=String(input==null?'':input).trim();if(!raw||/^(data:|blob:|https?:|javascript:|\/\/)/i.test(raw))return null;
+  raw=raw.split(/[?#]/)[0];
+  if(/^file:/i.test(raw)){try{const u=new URL(raw);raw=decodeURIComponent(u.pathname);const here=decodeURIComponent(location.pathname);const base=here.slice(0,here.lastIndexOf('/')+1);if(raw.startsWith(base))raw=raw.slice(base.length);}catch(e){return null;}}
+  try{raw=decodeURIComponent(raw);}catch(e){}
+  raw=raw.replace(/\\/g,'/');const stack=[];for(const part of raw.split('/')){if(!part||part==='.')continue;if(part==='..')stack.pop();else stack.push(part);}return stack.join('/').toLowerCase();
+ }
+ function mime(path){const ext=(path.split('.').pop()||'').toLowerCase();return ({wasm:'application/wasm',js:'text/javascript',mjs:'text/javascript',json:'application/json',css:'text/css',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',ogg:'audio/ogg',mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',otf:'font/otf'})[ext]||'application/octet-stream';}
+ function decodeResourceNode(path,node){
+  const b64=node.textContent.trim();const pad=b64.endsWith('==')?2:(b64.endsWith('=')?1:0);
+  const out=new Uint8Array(Math.max(0,Math.floor(b64.length*3/4)-pad));let offset=0;const step=32768;
+  for(let i=0;i<b64.length;i+=step){const raw=atob(b64.slice(i,Math.min(b64.length,i+step)));for(let j=0;j<raw.length;j++)out[offset++]=raw.charCodeAt(j);}
+  node.textContent='';node.remove();encoded.delete(path);return out;
+ }
+ function getText(url){const path=normalize(url);if(!path)return null;const node=encoded.get(path);if(!node)return null;return new TextDecoder().decode(decodeResourceNode(path,node));}
+ function getBlob(url){const path=normalize(url);if(!path)return null;if(blobs.has(path))return blobs.get(path);const node=encoded.get(path);if(!node)return null;const blob=new Blob([decodeResourceNode(path,node)],{type:mime(path)});blobs.set(path,blob);return blob;}
+
+ function objectUrl(url){const path=normalize(url);if(!path)return null;if(urls.has(path))return urls.get(path);const blob=getBlob(path);if(!blob)return null;const u=URL.createObjectURL(blob);urls.set(path,u);return u;}
+ const nativeFetch=window.fetch?window.fetch.bind(window):null;
+ if(nativeFetch)window.fetch=function(input,init){const url=typeof input==='string'?input:(input&&input.url)||String(input);const p=normalize(url);if(p){const blob=getBlob(p);return Promise.resolve(blob?new Response(blob,{status:200,headers:{'Content-Type':mime(p)}}):new Response('',{status:404,statusText:'Not Found'}));}return nativeFetch(input,init);};
+ const NativeXHR=window.XMLHttpRequest;
+ class G2WXHR extends EventTarget{
+  constructor(){super();this.readyState=0;this.status=0;this.statusText='';this.responseType='';this.response=null;this.responseText='';this.timeout=0;this.withCredentials=false;this._headers={};this._responseHeaders={};this._aborted=false;}
+  _emit(type,detail){const ev=detail?new ProgressEvent(type,detail):new Event(type);this.dispatchEvent(ev);const fn=this['on'+type];if(typeof fn==='function')fn.call(this,ev);}
+  open(method,url,async=true){this._method=method;this._url=url;this._async=async!==false;this._aborted=false;this.readyState=1;this._emit('readystatechange');}
+  setRequestHeader(k,v){this._headers[k]=v;}
+  overrideMimeType(v){this._mime=v;}
+  getResponseHeader(k){return this._responseHeaders[String(k).toLowerCase()]||null;}
+  getAllResponseHeaders(){return Object.keys(this._responseHeaders).map(k=>k+': '+this._responseHeaders[k]+'\r\n').join('');}
+  abort(){this._aborted=true;this.readyState=0;this.status=0;this._emit('abort');this._emit('loadend');}
+  send(){
+   if(!this._async){this.status=0;this.statusText='Synchronous XHR is not supported by the single-file adapter.';this.readyState=4;this._emit('readystatechange');this._emit('error');this._emit('loadend');return;}
+   this._emit('loadstart');const path=normalize(this._url),blob=path?getBlob(path):null;
+   Promise.resolve().then(async()=>{
+    if(this._aborted)return;
+    this.readyState=2;this.status=blob?200:404;this.statusText=blob?'OK':'Not Found';this._responseHeaders={'content-type':blob?mime(path):'text/plain'};this._emit('readystatechange');
+    if(blob){this.readyState=3;this._emit('readystatechange');if(this.responseType==='arraybuffer')this.response=await blob.arrayBuffer();else if(this.responseType==='blob')this.response=blob;else{const txt=await blob.text();if(this.responseType==='json')this.response=JSON.parse(txt);else{this.responseText=txt;this.response=txt;}}this._emit('progress',{loaded:blob.size,total:blob.size,lengthComputable:true});}
+    if(this._aborted)return;this.readyState=4;this._emit('readystatechange');this._emit(blob?'load':'error');this._emit('loadend');
+   }).catch(error=>{if(this._aborted)return;this.status=500;this.statusText=String(error&&error.message||error);this.readyState=4;this._emit('readystatechange');this._emit('error');this._emit('loadend');});
+  }
+ }
+ G2WXHR.UNSENT=0;G2WXHR.OPENED=1;G2WXHR.HEADERS_RECEIVED=2;G2WXHR.LOADING=3;G2WXHR.DONE=4;window.XMLHttpRequest=G2WXHR;
+ const imageDesc=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(imageDesc&&imageDesc.set)Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,get(){return imageDesc.get.call(this);},set(v){const u=objectUrl(v);imageDesc.set.call(this,u||v);}});
+ const scriptDesc=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src');if(scriptDesc&&scriptDesc.set)Object.defineProperty(HTMLScriptElement.prototype,'src',{configurable:true,get(){return scriptDesc.get.call(this);},set(v){const u=objectUrl(v);scriptDesc.set.call(this,u||v);if(u)this.addEventListener('load',()=>{}, {once:true});}});
+ const originalSetAttribute=Element.prototype.setAttribute;Element.prototype.setAttribute=function(name,value){if(this instanceof HTMLScriptElement&&String(name).toLowerCase()==='src'){const u=objectUrl(value);if(u)return originalSetAttribute.call(this,name,u);}return originalSetAttribute.call(this,name,value);};
+ window.__G2W_SINGLE={getBlob,getText,objectUrl};
+}
+async function openSingleOutput(filename,totalBytes){
+ if(window.showSaveFilePicker){
+  try{const handle=await window.showSaveFilePicker({suggestedName:filename,types:[{description:'HTML game',accept:{'text/html':['.html']}}]});const stream=await handle.createWritable();return {kind:'stream',write:part=>stream.write(part),close:()=>stream.close(),abort:()=>stream.abort()};}
+  catch(error){if(error&&error.name==='AbortError')throw error;console.warn('Save picker unavailable; using browser download fallback.',error);}
+ }
+ if(totalBytes>64*1024*1024)throw Error('This browser does not offer streamed file saving. This project is larger than 64 MiB, so the fallback download could exhaust tab memory. Open Game2Web from a secure HTTPS page in desktop Chrome/Edge to use the streamed save dialog.');
+ const parts=[];return {kind:'blob',write:part=>{parts.push(part);},close:()=>{const blob=new Blob(parts,{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);return blob.size;},abort:async()=>{parts.length=0;}};
+}
+async function writeSingleHtml(doc,resources,afterBoot,output){
+ const html='<!doctype html>\n'+doc.documentElement.outerHTML;
+ const head=/<head([^>]*)>/i.exec(html);if(!head)throw Error('Project HTML has no <head> section.');
+ const headEnd=head.index+head[0].length;let tail=html.slice(headEnd);
+ if(afterBoot)tail=tail.replace(/<\/body>/i,afterBoot+'</body>');
+ try{
+  let bytesWritten=0;const writePart=async part=>{await output.write(part);bytesWritten+=typeof part==='string'?enc.encode(part).length:(part&&part.size)||part?.byteLength||0;};
+  await writePart(html.slice(0,headEnd));
+  let done=0;
+  for(const item of resources){
+   const path=cleanPath(item.path);if(!path)continue;
+   await writePart('<script type="application/x-game2web-resource" data-path="'+escapeHtmlAttr(path)+'">');
+   const stream=await entryStream(item.source||item);
+   await streamAsBase64(stream,part=>writePart(part));
+   await writePart('<\/script>\n');
+   done++;progress(done/Math.max(1,resources.length)*100);
+  }
+  const boot='('+singleFileBootstrap.toString()+')();';
+  await writePart('<script>'+boot.replace(/<\/script/gi,'<\\/script')+'<\/script>\n');
+  await writePart(tail);
+  const closedSize=await output.close();progress(0,false);return {size:closedSize||bytesWritten,kind:output.kind};
+ }catch(error){try{await output.abort();}catch(_){}progress(0,false);throw error;}
+}
+async function buildMvMzSingle(output){
+ const gameFiles=flattenWebPaths(),byPath=new Map(gameFiles.map(x=>[x.path.toLowerCase(),x]));
+ const index=byPath.get('index.html');if(!index)throw Error('index.html is missing.');
+ const indexText=new TextDecoder().decode(await entryBytes(index.source));const doc=new DOMParser().parseFromString(indexText,'text/html');
+ const scriptPaths=[];
+ for(const script of [...doc.querySelectorAll('script')]){const src=script.getAttribute('src');if(src){const resolved=resolveGamePath('index.html',src);if(!resolved)throw Error('External script URL cannot be embedded: '+src);if(!byPath.has(resolved.toLowerCase()))throw Error('Missing JavaScript file: '+resolved);scriptPaths.push(resolved);}else if(script.textContent.trim())scriptPaths.push({inline:script.textContent});script.remove();}
+ for(const link of [...doc.querySelectorAll('link[rel~="stylesheet"]')]){
+  const href=link.getAttribute('href'),path=resolveGamePath('index.html',href||'');if(!path)throw Error('External stylesheet cannot be embedded: '+href);
+  const entry=byPath.get(path.toLowerCase());if(!entry)throw Error('Missing stylesheet: '+path);
+  let css=new TextDecoder().decode(await entryBytes(entry.source));const matches=[...css.matchAll(/url\(([^)]+)\)/gi)];
+  for(const match of matches.reverse()){let raw=match[1].trim().replace(/^['"]|['"]$/g,'');if(/^(data:|https?:|blob:|\/\/)/i.test(raw))continue;const target=resolveGamePath(path,raw),asset=target&&byPath.get(target.toLowerCase());if(!asset)continue;const stream=await entryStream(asset.source),blob=await new Response(stream).blob();const data='data:'+mimeForPath(target)+';base64,'+await blobAsBase64(blob);css=css.slice(0,match.index)+`url("${data}")`+css.slice(match.index+match[0].length);}
+  const style=doc.createElement('style');style.textContent=css;link.replaceWith(style);
+ }
+ for(const link of [...doc.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]')]){const href=link.getAttribute('href'),path=href&&resolveGamePath('index.html',href),entry=path&&byPath.get(path.toLowerCase());if(entry){const blob=await new Response(await entryStream(entry.source)).blob();link.href='data:'+mimeForPath(path)+';base64,'+await blobAsBase64(blob);}}
+ for(const el of [...doc.querySelectorAll('[src]')]){if(el.tagName==='SCRIPT')continue;const attr=el.getAttribute('src'),path=resolveGamePath('index.html',attr||''),entry=path&&byPath.get(path.toLowerCase());if(entry&&['IMG','SOURCE'].includes(el.tagName)){const blob=await new Response(await entryStream(entry.source)).blob();el.setAttribute('src','data:'+mimeForPath(path)+';base64,'+await blobAsBase64(blob));}}
+ // Prefer the project title stored in RPG Maker's own System.json database.
+ const systemEntry=byPath.get('data/system.json');
+ if(systemEntry){try{const system=JSON.parse(new TextDecoder().decode(await entryBytes(systemEntry.source)));if(system.gameTitle)doc.title=system.gameTitle;}catch(error){console.warn('Could not read RPG Maker System.json title:',error);}}
+ if(!doc.title||doc.title==='new')doc.title=project.gameName||doc.title;
+ // Run classic scripts synchronously in the exact order declared by index.html.
+ // Async Blob.text()/eval can finish after window.onload, so MV main.js misses its
+ // SceneManager.run(Scene_Boot) startup hook. Parser-time execution also installs
+ // plugins' mouse/touch/picture-click handlers before the game starts.
+ const scriptLoader='<script>(function(){try{const list='+safeScriptJson(scriptPaths)+';for(const item of list){if(typeof item==="string"){const code=window.__G2W_SINGLE.getText(item);if(code===null)throw Error("Missing embedded script "+item);(0,eval)(code+"\\n//# sourceURL="+item);}else{(0,eval)(item.inline);}}}catch(e){console.error("Game2Web single-file boot failed",e);const show=function(){document.body.insertAdjacentHTML("beforeend","<pre style=\\"color:red;white-space:pre-wrap\\">"+String(e.message)+"</pre>");};if(document.body)show();else document.addEventListener("DOMContentLoaded",show,{once:true});}})();<\/script>';
+ const resources=gameFiles.filter(x=>x.path.toLowerCase()!=='index.html');const total=resources.reduce((sum,x)=>sum+(x.source.file?.size||x.source.usize||x.source.bytes?.length||x.source.size||0),0);
+ const result=await writeSingleHtml(doc,resources,scriptLoader,output);
+ exlog('Single-file HTML created ('+(result.size/1024/1024).toFixed(1)+' MiB) using '+(result.kind==='stream'?'streamed file saving':'the browser download fallback')+'. Game files are embedded one at a time; no full ZIP or full-game Uint8Array is assembled.');
+}
+async function buildRgssSingle(output){
+ if(!project||!['RPG Maker XP','RPG Maker VX'].includes(project.engine))throw Error('Single-file RGSS browser export currently supports XP and VX only.');
+ if(!rgssWebRuntimeEntries)throw Error('Choose a compiled mkxp-web-JSPI runtime ZIP first.');
+ if(!('DecompressionStream'in window))throw Error('This browser cannot stream files from the selected ZIP. Use a recent desktop Chrome/Edge/Firefox.');
+ const runtime=rgssWebRuntimeEntries,prefix=runtime.root||'';
+ const runtimeItems=runtime.items.filter(e=>e.path.startsWith(prefix)).map(e=>({source:e,path:cleanPath(e.path.slice(prefix.length))})).filter(x=>x.path&&!/^gameasync\//i.test(x.path)&&!/^preload\//i.test(x.path)&&x.path.toLowerCase()!=='index.html');
+ const shim=runtime.items.find(e=>e.path===runtime.shim);if(!shim)throw Error('The selected runtime ZIP is missing gameasync/rgss.rb.');
+ const gameFiles=entries.filter(e=>e.path.startsWith(project.root||'')).map(e=>({source:e,path:cleanPath(e.path.slice((project.root||'').length))})).filter(x=>x.path&&!/^.*\.(exe|dll|swf|lnk)$/i.test(x.path)&&!/(^|\/)(thumbs\.db|\.ds_store)$/i.test(x.path));
+ const lower=new Set(gameFiles.map(x=>x.path.toLowerCase())),scriptPath=project.engine==='RPG Maker XP'?'data/scripts.rxdata':'data/scripts.rvdata';
+ if(!lower.has(scriptPath))throw Error('Missing '+scriptPath+'. Make sure this is a complete RPG Maker project.');
+ const paths=new Set(['rgss.rb']);for(const g of gameFiles)paths.add(g.path);
+ const dirs=new Set(['']);for(const path of paths){const bits=path.split('/');for(let i=1;i<bits.length;i++)dirs.add(bits.slice(0,i).join('/'));}
+ const mapping=[];for(const dir of [...dirs].filter(Boolean).sort())mapping.push([dir.toLowerCase(),dir+'?h=']);for(const path of [...paths].sort())mapping.push([path.replace(/\.[^/.]+$/,'').toLowerCase(),path+'?h=0']);
+ const mappingJs='var mappingArray = '+JSON.stringify(mapping)+';\nvar mapping = {};\nfor (var i = 0; i < mappingArray.length; i++) { mapping[mappingArray[i][0]] = mappingArray[i][1]; }\n';
+ const resources=[...runtimeItems,{path:'gameasync/rgss.rb',source:shim},...gameFiles.map(x=>({path:'gameasync/'+x.path,source:x.source})),{path:'gameasync/mapping.js',bytes:enc.encode(mappingJs)},{path:'gameasync/bitmap-map.js',bytes:enc.encode('var bitmapSizeMapping = {};\n')}];
+ const indexEntry=runtime.items.find(e=>e.path===runtime.index);if(!indexEntry)throw Error('The runtime index.html was not found.');
+ const indexText=new TextDecoder().decode(await entryBytes(indexEntry));const doc=new DOMParser().parseFromString(indexText,'text/html');doc.title=project.gameName||'RPG Maker XP/VX';
+ for(const script of [...doc.querySelectorAll('script')]){if(!script.src&&/serviceWorker\.register\s*\(/i.test(script.textContent)){script.remove();continue;}const src=script.getAttribute('src');if(!src)continue;const path=resolveGamePath('index.html',src);if(!path)throw Error('External runtime script cannot be embedded: '+src);const item=resources.find(x=>x.path.toLowerCase()===path.toLowerCase());if(!item)throw Error('Runtime ZIP is missing '+path+'.');let code=new TextDecoder().decode(await entryBytes(item.source||item));
+  if(/(?:^|\/)drive\.js$/i.test(path)){
+   const missingMapFix=`if (!mappingValue || mappingValue.endsWith("h=")) {
+        console.error("[Game2Web] Missing asset mapping", fullPath, mappingValue);
+        var missingProgress = document.getElementById("progress");
+        if (missingProgress) { missingProgress.textContent = "Missing asset: " + fullPath; missingProgress.style.opacity = "0.85"; }
+        if (!bitmap && window.setNotBusy) window.setNotBusy();
+        return callback();
+    }`;
+   const oldMapBlock=/if\s*\(!mappingValue\s*\|\|\s*mappingValue\.endsWith\(["']h=["']\)\)\s*\{\s*console\.error\([\s\S]*?\);\s*return\s+callback\(\);\s*\}/;
+   if(oldMapBlock.test(code)) code=code.replace(oldMapBlock,missingMapFix);
+   else if(code.includes('Skipping loading')) console.warn('[Game2Web] drive.js mapping block had an unfamiliar shape; applying bounded XHR fallback.');
+   // Ensure legacy loadFileAsync versions also handle an exhausted request.
+   const loadCall=/getLazyAsset\(\s*iurl\s*,\s*filename\s*,\s*\(data\)\s*=>\s*\{/;
+   const loadMatch=code.match(loadCall);
+   if(loadMatch){
+    const at=loadMatch.index+loadMatch[0].length;
+    if(!/if\s*\(!data\s*\)/.test(code.slice(at,at+700))){
+     code=code.slice(0,at)+'\n            if (data == null) { if (!bitmap && window.setNotBusy) window.setNotBusy(); callback(); if (cb1) cb1(); return; }\n'+code.slice(at);
+    }
+   }
+   // Replace retry-forever/status-0 XHR implementations with bounded retries.
+   code += `\n;window.getLazyAsset = function(url, filename, callback, noretry, attempt) {
+    attempt = attempt || 1;
+    var maxAttempts = noretry ? 1 : 3;
+    var xhr = new XMLHttpRequest(); xhr.responseType = "arraybuffer";
+    var progressNode = document.getElementById("progress"), timer = 0, settled = false;
+    var active = window.__G2W_ACTIVE_STREAMS || (window.__G2W_ACTIVE_STREAMS = []);
+    function removeActive(){ var i=active.indexOf(filename); if(i!==-1)active.splice(i,1); if(progressNode&&active.length===0)progressNode.style.opacity="0"; }
+    function finish(data){ if(settled)return; settled=true; clearTimeout(timer); removeActive(); if(progressNode)progressNode.textContent=filename+" - done"; callback(data); }
+    function fail(reason){ if(settled)return; settled=true; clearTimeout(timer); removeActive(); try{xhr.abort();}catch(e){} if(attempt<maxAttempts){setTimeout(function(){window.getLazyAsset(url,filename,callback,noretry,attempt+1);},0);}else{console.warn("[Game2Web] Skipping failed asset after bounded retries:",url,reason);if(progressNode)progressNode.textContent=filename+" - skipped";callback(null);} }
+    function arm(){ clearTimeout(timer); timer=setTimeout(function(){fail("request timed out");},12000); }
+    xhr.onreadystatechange=function(){if(xhr.readyState!==4||settled)return;if(xhr.status>=200&&xhr.status<400&&xhr.response!=null)finish(xhr.response);else fail("HTTP "+xhr.status);};
+    xhr.onerror=function(){fail("network error");}; xhr.onabort=function(){if(!settled)fail("aborted");}; xhr.ontimeout=function(){fail("request timed out");};
+    xhr.onprogress=function(e){if(settled)return;if(progressNode){progressNode.textContent=filename+" - "+Math.round((e.loaded||0)/1024)+"KB / "+Math.round((e.total||0)/1024)+"KB";progressNode.style.opacity="0.5";}arm();};
+    try{xhr.open("GET",url,true);xhr.send();if(active.indexOf(filename)===-1)active.push(filename);if(progressNode){progressNode.textContent=filename+" - start";progressNode.style.opacity="0.5";}arm();}catch(e){fail(e&&e.message||e);}
+   };\n`;
+  }
+  const replacement=doc.createElement('script');replacement.textContent=code.replace(/<\/script/gi,'<\\/script');script.replaceWith(replacement);}
+ for(const inline of [...doc.querySelectorAll('script:not([src])')]){
+  let code=inline.textContent;
+  code=code.replace("getLazyAsset('mkxp.wasm?v=' + BUILD_VER, 'Game engine', () => {", "getLazyAsset('mkxp.wasm?v=' + BUILD_VER, 'Game engine', (wasmBytes) => { if (!wasmBytes || !wasmBytes.byteLength) { if (window.__G2W_FAIL) window.__G2W_FAIL('The embedded mkxp.wasm engine could not be loaded. Check that the runtime ZIP contains a non-empty mkxp.wasm file.'); return; }");
+  inline.textContent=code.replace(/<\/script/gi,'<\\/script');
+ }
+ for(const link of [...doc.querySelectorAll('link[rel="manifest"],link[rel~="icon"],link[rel="apple-touch-icon"]')])link.remove();
+ for(const node of [...doc.querySelectorAll('#offlinebtns,#dlprogress')])node.remove();
+ const diagnostics=doc.createElement('script');
+ diagnostics.textContent=`(function(){
+  function fail(message){
+   try{
+    var box=document.getElementById('g2w-startup-error');
+    if(!box){box=document.createElement('div');box.id='g2w-startup-error';box.style.cssText='position:fixed;z-index:999999;left:10px;right:10px;top:10px;max-height:45vh;overflow:auto;padding:12px;background:#310f16;color:#fff;border:1px solid #d66;border-radius:8px;font:13px/1.45 monospace;white-space:pre-wrap';(document.body||document.documentElement).appendChild(box);}
+    box.textContent='Game2Web could not start the XP/VX runtime\\n\\n'+String(message||'Unknown startup error');
+    var p=document.getElementById('progress');if(p){p.textContent='Startup failed';p.style.opacity='1';}
+    var spinner=document.getElementById('spinner');if(spinner)spinner.style.opacity='0';
+   }catch(e){console.error(e);}
+  }
+  window.__G2W_FAIL=fail;
+  if(!window.WebAssembly||typeof WebAssembly.Suspending!=='function'||typeof WebAssembly.promising!=='function'){
+   fail('This runtime requires WebAssembly JSPI. Use a desktop browser version that supports JSPI (for example, recent Firefox or Chrome/Edge).');
+  }
+  window.addEventListener('error',function(e){
+   if(e.target&&e.target!==window)return;
+   fail(e.error&&(e.error.stack||e.error.message)||e.message||'A JavaScript/WebAssembly startup error occurred. Open the browser console for details.');
+  },true);
+  window.addEventListener('unhandledrejection',function(e){
+   var r=e.reason;fail(r&&(r.stack||r.message)||r||'An unhandled startup promise failed.');
+  },true);
+ })();`;
+ doc.head.appendChild(diagnostics);
+ const total=resources.reduce((sum,x)=>sum+(x.source?.file?.size||x.source?.usize||x.source?.bytes?.length||0),0);
+ const result=await writeSingleHtml(doc,resources,'',output);
+ exlog('XP/VX single-file HTML created ('+(result.size/1024/1024).toFixed(1)+' MiB) using '+(result.kind==='stream'?'streamed file saving':'the browser download fallback')+'. This is experimental: it needs the supplied mkxp-web-JSPI WASM runtime and a desktop browser that supports JSPI. Game-specific mruby script compatibility may still need work.');
+}
+async function buildSingle(){
+ if(!project)return;
+ $('singleBtn').disabled=true;exlog('Preparing the single-file game. Files are streamed individually; the full ZIP is not staged in memory.');progress(0);
+ const isRgss=project.engine==='RPG Maker XP'||project.engine==='RPG Maker VX';
+ const estimated=[...entries,...(isRgss&&rgssWebRuntimeEntries?rgssWebRuntimeEntries.items:[])].reduce((sum,e)=>sum+(e.file?.size||e.usize||e.bytes?.length||0),0);
+ const filename=slug(project.gameName)+(isRgss?'-xp-single.html':'-standalone.html');
+ let output=null;
+ try{
+  // Open the save target directly from the button gesture, before other async work.
+  output=await openSingleOutput(filename,estimated);
+  if(project.engine==='RPG Maker MV'||project.engine==='RPG Maker MZ')await buildMvMzSingle(output);
+  else if(isRgss)await buildRgssSingle(output);
+  else throw Error('Single-file export is not available for '+project.engine+'.');
+ }catch(e){if(output)try{await output.abort();}catch(_){}exlog('Single-file export failed: '+(e&&e.name==='AbortError'?'Save cancelled.':e.message));progress(0,false);}finally{analyze();}
+}
+function makePortLauncher(name,folder){return `#!/bin/bash
+set -o pipefail
+XDG_DATA_HOME=\${XDG_DATA_HOME:-$HOME/.local/share}
+if [ -d "/opt/system/Tools/PortMaster/" ]; then controlfolder="/opt/system/Tools/PortMaster"
+elif [ -d "/opt/tools/PortMaster/" ]; then controlfolder="/opt/tools/PortMaster"
+elif [ -d "$XDG_DATA_HOME/PortMaster/" ]; then controlfolder="$XDG_DATA_HOME/PortMaster"
+else controlfolder="/roms/ports/PortMaster"; fi
+source "$controlfolder/control.txt"
+[ -f "\${controlfolder}/mod_\${CFW_NAME}.txt" ] && source "\${controlfolder}/mod_\${CFW_NAME}.txt"
+get_controls
+GAMEDIR="/\${directory:-roms}/ports/${folder}"
+CONFDIR="$GAMEDIR/conf"
+mkdir -p "$CONFDIR" "$GAMEDIR/logs" "$GAMEDIR/runtime/nwjs"
+cd "$GAMEDIR" || exit 1
+> "$GAMEDIR/logs/launcher.log" && exec > >(tee "$GAMEDIR/logs/launcher.log") 2>&1
+export XDG_DATA_HOME="$CONFDIR/data"
+export XDG_CONFIG_HOME="$CONFDIR/config"
+export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
+export LD_LIBRARY_PATH="$GAMEDIR/libs.\${DEVICE_ARCH}:$GAMEDIR/runtime/nwjs:$LD_LIBRARY_PATH"
+ARCHIVE="$GAMEDIR/runtime/nwjs-arm64.tar.gz"
+RUNTIME="$GAMEDIR/runtime/nwjs"
+if [ ! -f "$RUNTIME/nw" ]; then
+  if [ ! -f "$ARCHIVE" ]; then pm_message "Missing validated Linux ARM64 NW.js runtime. See README.txt"; pm_finish; exit 1; fi
+  tar -xzf "$ARCHIVE" -C "$RUNTIME" || { pm_message "Could not extract NW.js runtime"; pm_finish; exit 1; }
+fi
+NW="$(find "$RUNTIME" -type f -name nw | head -n 1)"
+if [ -z "$NW" ]; then pm_message "NW.js binary not found"; pm_finish; exit 1; fi
+NW_DIR="$(dirname "$NW")"
+export LD_LIBRARY_PATH="$GAMEDIR/libs.\${DEVICE_ARCH}:$NW_DIR:$NW_DIR/lib:$LD_LIBRARY_PATH"
+chmod +x "$NW" 2>/dev/null || true
+[ -n "\${GPTOKEYB:-}" ] && "$GPTOKEYB" "$NW" -c "$GAMEDIR/game.gptk" &
+[ -n "\${pm_platform_helper:-}" ] && pm_platform_helper "$NW"
+"$NW" --no-sandbox --disable-dev-shm-usage --disable-gpu-sandbox --user-data-dir="$CONFDIR/nwjs-profile" "$GAMEDIR" 2>&1 | tee -a "$GAMEDIR/logs/game.log"
+pm_finish
+`}
+async function buildRG(){
+ if(!project)return;
+ try{$('rgBtn').disabled=true;const name=project.gameName,fold=slug(name),portDir=fold.charAt(0).toUpperCase()+fold.slice(1),base='Roms/ports/'+fold+'/';
+  if(['RPG Maker XP','RPG Maker VX','RPG Maker VX Ace'].includes(project.engine)){
+   if(!runtimeFile||!runtimeInfo||runtimeInfo.kind!=='mkxp-z')throw Error('Select a Linux ARM64 mkxp-z .tar.gz runtime first. The app validates its executable as ELF64 AArch64, but does not compile mkxp-z itself.');
+   exlog('Building native ARM64 mkxp-z PortMaster package…');
+   const game=entries.filter(e=>e.path.startsWith(project.root||'')).map(e=>({source:e,path:cleanPath(e.path.slice((project.root||'').length))})).filter(x=>x.path&&!/^.*\.(exe|dll|swf|lnk)$/i.test(x.path));
+   if(!game.some(x=>/^data\/scripts\.rvdata2?$/i.test(x.path)||/^data\/scripts\.rxdata$/i.test(x.path)))throw Error('Required RGSS Scripts data file is missing.');
+   const files=game.map(x=>({path:base+'game/'+x.path,source:x.source}));
+   files.push({path:base+'runtime/mkxp-z-arm64.tar.gz',bytes:new Uint8Array(await runtimeFile.arrayBuffer())});
+   files.push({path:base+'README.txt',bytes:enc.encode(name+' — RG34XX ARM64 mkxp-z package\n\nEngine: '+project.engine+'\nTarget: RG34XX H700, Linux ARM64, no Box64.\n\nThe included mkxp-z archive was checked for an ELF64 AArch64 executable, but its shared-library/GL/EGL compatibility has not been tested on the handheld. The launcher extracts it into runtime/mkxp-z then launches it with the game folder as working directory. Add any required shared libraries in libs.${DEVICE_ARCH}.\n')});
+   const launcher=`#!/bin/bash\nset -e\nif [ -d "/opt/system/Tools/PortMaster/" ]; then controlfolder="/opt/system/Tools/PortMaster"; elif [ -d "/opt/tools/PortMaster/" ]; then controlfolder="/opt/tools/PortMaster"; else controlfolder="/roms/ports/PortMaster"; fi\nsource "$controlfolder/control.txt"\nget_controls\nGAMEDIR="/${'${directory:-roms}'}/ports/${fold}"\nmkdir -p "$GAMEDIR/runtime/mkxp-z" "$GAMEDIR/logs" "$GAMEDIR/conf"\ncd "$GAMEDIR"\nexport LD_LIBRARY_PATH="$GAMEDIR/libs.${'${DEVICE_ARCH}'}:$GAMEDIR/runtime/mkxp-z:$LD_LIBRARY_PATH"\nif [ ! -x "$GAMEDIR/runtime/mkxp-z/mkxp-z" ]; then tar -xzf "$GAMEDIR/runtime/mkxp-z-arm64.tar.gz" -C "$GAMEDIR/runtime/mkxp-z"; fi\nBIN="$(find "$GAMEDIR/runtime/mkxp-z" -type f \\( -name mkxp-z -o -name mkxp -o -name mkxpz \\) | head -n 1)"\n[ -n "$BIN" ] || { pm_message "mkxp-z binary not found"; pm_finish; exit 1; }\nchmod +x "$BIN"\nexport LD_LIBRARY_PATH="$(dirname "$BIN"):$LD_LIBRARY_PATH"\n[ -n "${'${GPTOKEYB:-}'}" ] && "$GPTOKEYB" "$BIN" -c "$GAMEDIR/game.gptk" &\n[ -n "${'${pm_platform_helper:-}'}" ] && pm_platform_helper "$BIN"\ncd "$GAMEDIR/game"\n"$BIN" 2>&1 | tee "$GAMEDIR/logs/game.log"\npm_finish\n`;
+   files.push({path:'Roms/PORTS/'+portDir+'.sh',bytes:enc.encode(launcher)});
+   files.push({path:base+'game.gptk',bytes:enc.encode('start = enter\na = z\nb = x\nx = shift\ny = space\nback = esc\nl1 = q\nr1 = w\nup = up\ndown = down\nleft = left\nright = right\n')});
+   files.push({path:'INSTALL-GAME2WEB.txt',bytes:enc.encode('Copy ZIP contents to the SD root. Runtime shared libraries and graphics compatibility still require hardware testing. See '+base+'README.txt.\n')});
+   const size=await buildZip(files,fold+'-rg34xx-portmaster.zip');exlog('ARM64 mkxp-z PortMaster package created ('+(size/1024/1024).toFixed(1)+' MiB). Native runtime included; hardware compatibility remains unverified.');return;
+  }
+  if(project.engine!=='RPG Maker MV'&&project.engine!=='RPG Maker MZ')throw Error('RG34XX exporter does not support '+project.engine+'.');
+  exlog('Building PortMaster package for RPG Maker MV/MZ…');const files=flattenWebPaths().map(x=>({path:base+'www/'+x.path,source:x.source}));
+  const readme=`${name} — RG34XX PortMaster template\n\nEngine: ${project.engine}\nTarget: Linux ARM64 (aarch64), RG34XX/H700, no Box64.\n\nIMPORTANT: NW.js/Chromium is memory-heavy. The runtime archive must contain a 64-bit AArch64 nw executable. ELF validation does not guarantee graphics, sound, EGL/DRM, or 1GB-RAM compatibility.\n\nCopy the ZIP contents to the SD-card root. If runtimeFile was bundled, the launcher extracts it on first start.\n`;
+  files.push({path:base+'README.txt',bytes:enc.encode(readme)});files.push({path:base+'package.json',bytes:enc.encode(JSON.stringify({name:fold,main:'www/index.html',window:{title:name,fullscreen:true,toolbar:false,frame:false,width:720,height:480}},null,2)+'\n')});
+  if(runtimeFile)files.push({path:base+'runtime/nwjs-arm64.tar.gz',bytes:new Uint8Array(await runtimeFile.arrayBuffer())});
+  const launcher=makePortLauncher(name,fold);files.push({path:'Roms/PORTS/'+portDir+'.sh',bytes:enc.encode(launcher)});
+  files.push({path:base+'game.gptk',bytes:enc.encode('start = enter\na = z\nb = x\nx = shift\ny = space\nback = esc\nl1 = q\nr1 = w\nl2 = pageup\nr2 = pagedown\nup = up\ndown = down\nleft = left\nright = right\n')});
+  files.push({path:'INSTALL-GAME2WEB.txt',bytes:enc.encode('Copy ZIP contents to SD root. This is an experimental PortMaster package; NW.js runtime graphics and RAM use have not been tested on RG34XX.\n')});
+  const size=await buildZip(files,fold+'-rg34xx-portmaster.zip');exlog('RG34XX MV/MZ package created ('+(size/1024/1024).toFixed(1)+' MiB). '+(runtimeFile?'NW.js ARM64 archive bundled; hardware still needs testing.':'Runtime not bundled; this is a template.'));
+ }catch(e){exlog('RG34XX export failed: '+e.message)}finally{$('rgBtn').disabled=!(project&&((['RPG Maker XP','RPG Maker VX','RPG Maker VX Ace'].includes(project.engine)&&runtimeInfo?.kind==='mkxp-z')||(['RPG Maker MV','RPG Maker MZ'].includes(project.engine))));}
+}
+
+async function validateArm64Tar(file,names){
+  if(!('DecompressionStream'in window))throw Error('This browser cannot stream-decompress gzip archives. Use a recent Chrome or Edge.');
+  if(!/\.(tar\.gz|tgz)$/i.test(file.name))throw Error('Select a .tar.gz or .tgz runtime archive.');
+  const reader=file.stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  let chunks=[],available=0,done=false;
+  async function fill(n){while(available<n&&!done){const r=await reader.read();if(r.done){done=true;break}if(r.value?.length){chunks.push(r.value);available+=r.value.length}}return available>=n}
+  async function take(n){if(!await fill(n))throw Error('Runtime tar archive ended unexpectedly.');const out=new Uint8Array(n);let off=0;while(off<n){const c=chunks[0],m=Math.min(c.length,n-off);out.set(c.subarray(0,m),off);off+=m;available-=m;if(m===c.length)chunks.shift();else chunks[0]=c.subarray(m)}return out}
+  async function skip(n){while(n>0){if(!await fill(1))throw Error('Runtime tar archive ended while skipping a file.');const c=chunks[0],m=Math.min(c.length,n);available-=m;n-=m;if(m===c.length)chunks.shift();else chunks[0]=c.subarray(m)}}
+  function str(b,a,n){let i=a;while(i<a+n&&b[i])i++;return new TextDecoder().decode(b.subarray(a,i))}
+  function oct(b,a,n){const s=str(b,a,n).trim().replace(/\0/g,'');if(!s)return 0;const v=parseInt(s,8);if(!Number.isFinite(v)||v<0)throw Error('Invalid tar entry size.');return v}
+  let entryCount=0;
+  try{
+    while(entryCount++<100000){
+      const h=await take(512);if(h.every(v=>v===0))break;
+      const name=str(h,0,100),prefix=str(h,345,155),path=(prefix?prefix+'/':'')+name,size=oct(h,124,12),type=h[156];
+      if(names.includes(name)||names.some(n=>path.endsWith('/'+n))){if(type===53){await skip(size);const pad=(512-(size%512))%512;if(pad)await skip(pad);continue}
+        const head=await take(Math.min(64,size));if(size>head.length)await skip(size-head.length);const pad=(512-(size%512))%512;if(pad)await skip(pad);
+        if(head.length>=20&&head[0]===0x7f&&head[1]===0x45&&head[2]===0x4c&&head[3]===0x46&&head[4]===2&&head[5]===1){const machine=head[18]|(head[19]<<8);if(machine===183){reader.cancel();return {path,arch:'AArch64',format:'ELF64',size:file.size,executable:name}}throw Error('The archive contains '+name+', but it is not AArch64 (e_machine='+machine+').')}
+      }else{
+        await skip(size);const pad=(512-(size%512))%512;if(pad)await skip(pad);
+      }
+    }
+  }catch(e){try{await reader.cancel()}catch(_){}throw e}
+  try{await reader.cancel()}catch(_){}
+  throw Error('No 64-bit AArch64 Linux executable ('+names.join(', ')+') was found inside this tar.gz.');
+}
+async function validateArm64NwjsTar(file){return validateArm64Tar(file,['nw'])}
+async function validateArm64MkxpzTar(file){return validateArm64Tar(file,['mkxp-z','mkxpz','mkxp'])}
+async function loadRgssWebRuntime(file){const items=await zipDirectory(file);const find=s=>items.find(x=>x.path.toLowerCase()===s||x.path.toLowerCase().endsWith('/'+s));const index=find('index.html'),js=find('mkxp.js'),wasm=find('mkxp.wasm'),shim=find('gameasync/rgss.rb');if(!index||!js||!wasm||!shim)throw Error('Runtime ZIP must include index.html, mkxp.js, mkxp.wasm, and gameasync/rgss.rb. Use a built mkxp-web-jspi runtime with import-game.sh already run.');const root=index.path.slice(0,index.path.length-'index.html'.length);for(const req of ['js/localforage.min.js','js/drive.js','js/dpad.js','js/webbgm.js']){if(!items.some(x=>x.path.toLowerCase()===((root+req).toLowerCase())))throw Error('Runtime ZIP is missing '+req+'. Add the complete mkxp-web-jspi build folder.');}return {items,root,index:index.path,js:js.path,wasm:wasm.path,shim:shim.path}}
+
+$('zipBtn').onclick=()=>$('zipFile').click();$('exeBtn').onclick=()=>$('exeFile').click();$('folderBtn').onclick=()=>$('folderFiles').click();$('runtimeBtn').onclick=()=>$('runtimeFile').click();$('rgssRuntimeBtn').onclick=()=>$('rgssRuntimeFile').click();$('zipFile').onchange=e=>e.target.files[0]&&addZip(e.target.files[0]);$('folderFiles').onchange=e=>addFolder(e.target.files);$('exeFile').onchange=e=>e.target.files[0]&&scanExe(e.target.files[0]);$('runtimeFile').onchange=async e=>{const file=e.target.files[0]||null;runtimeFile=null;runtimeInfo=null;$('runtimeName').textContent='Checking…';if(!file){$('runtimeName').textContent='No runtime added';return}try{if(project&&['RPG Maker XP','RPG Maker VX','RPG Maker VX Ace'].includes(project.engine)){exlog('Checking native mkxp-z executable for Linux ARM64…');runtimeInfo=await validateArm64MkxpzTar(file);runtimeInfo.kind='mkxp-z';}else{exlog('Checking NW.js executable for Linux ARM64…');runtimeInfo=await validateArm64NwjsTar(file);runtimeInfo.kind='nwjs'}runtimeFile=file;$('runtimeName').textContent='AArch64 '+runtimeInfo.executable+' verified';if(project)analyze();exlog('Runtime ELF validated: '+runtimeInfo.path+' ('+runtimeInfo.arch+'). This does not verify device graphics/libraries.')}catch(err){$('runtimeName').textContent='Runtime rejected';exlog('Runtime validation failed: '+err.message);e.target.value=''}};$('rgssRuntimeFile').onchange=async e=>{const file=e.target.files[0]||null;rgssWebRuntime=null;rgssWebRuntimeEntries=null;$('rgssRuntimeName').textContent='Checking…';if(!file){$('rgssRuntimeName').textContent='No RGSS web runtime';return}try{rgssWebRuntime=await loadRgssWebRuntime(file);rgssWebRuntimeEntries=rgssWebRuntime;$('rgssRuntimeName').textContent='mkxp WebAssembly verified';if(project)analyze();exlog('RGSS web runtime accepted: '+rgssWebRuntime.wasm+' and gameasync/rgss.rb found.')}catch(err){$('rgssRuntimeName').textContent='Runtime rejected';exlog('RGSS Web runtime invalid: '+err.message);e.target.value=''}};$('webBtn').onclick=buildWeb;$('singleBtn').onclick=buildSingle;$('rgBtn').onclick=buildRG;
+const drop=$('drop');drop.onclick=()=>$('zipFile').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('zipFile').click()};drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};drop.ondragleave=()=>drop.classList.remove('drag');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');const f=e.dataTransfer.files[0];if(f&&f.name.toLowerCase().endsWith('.zip'))addZip(f);else if(f&&f.name.toLowerCase().endsWith('.exe'))scanExe(f);else log('Drop a ZIP or EXE. For folders, use Choose folder.')};
+})();
+
+</script>
+</body></html>
