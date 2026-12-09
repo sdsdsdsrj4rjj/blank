@@ -1,46 +1,45 @@
-# Game2Web Alpha 0.5
+# Game2Web Alpha 0.6
 
-Game2Web is a browser-based converter prototype for Windows game packages and RPG Maker projects. The current standalone app is **Game2Web_Alpha_0.5.html**.
+Game2Web is a browser-based converter prototype for Windows game packages and RPG Maker projects. The current standalone app is **Game2Web_Alpha_0.6.html**.
 
 ## Current prototype
 
 - Import a game ZIP, project folder, or Enigma Virtual Box EXE.
 - Inspect standard, uncompressed Enigma Virtual Box virtual filesystems.
 - Detect RPG Maker MV, MZ, XP, VX, VX Ace, RPG Maker 2000/2003, and selected native-engine signatures.
-- Export MV/MZ projects as a static website ZIP or one self-contained HTML file.
+- Export MV/MZ projects as a static web ZIP or one self-contained HTML file.
 - Export XP/VX projects as a browser ZIP or experimental single-file HTML when a compiled mkxp-web-jspi runtime ZIP is supplied.
 - Export supported RPG Maker projects to experimental RG34XX / PortMaster package templates when the appropriate Linux ARM64 runtime is supplied.
-- ZIP exports now pass through existing ZIP-compressed entries instead of fully expanding every input file in memory.
-- Single-file HTML output streams files individually. On browsers with the File System Access save picker, the HTML is written incrementally rather than held as one enormous JavaScript string or ZIP buffer.
+- ZIP exports stream existing compressed ZIP entries where possible.
+- Single-file HTML output writes resources individually. Browsers with the File System Access save picker write the output incrementally.
+
+## MV/MZ single-file behavior
+
+- Classic scripts execute synchronously in the original index.html order and before the browser's window.onload event. This preserves the standard RPG Maker MV main.js startup hook.
+- The project's own System.json game title is used for the browser document title when present.
+- The original HTML metadata, viewport, styles, project JavaScript, plugin list, and click/touch event registrations are retained.
+- The exporter does not copy DSaF-specific game settings into other projects; each game keeps its own database and plugin parameters.
+
+A small mock MV project was exported and opened in Chromium. The test verified the project title, window.onload boot, plugin setup order, and a clickable event handler. This is a smoke test, not a full-game playthrough.
 
 ## XP/VX single-file requirements
 
-The XP/VX one-file export embeds the supplied WebAssembly engine and the game's data in the generated HTML. It still needs a **compiled** mkxp-web-jspi runtime ZIP containing at least:
-
-- `index.html`
-- `mkxp.js`
-- `mkxp.wasm`
-- `gameasync/rgss.rb`
-- `js/localforage.min.js`, `js/drive.js`, `js/dpad.js`, and `js/webbgm.js`
-
-The runtime project uses JSPI. Use a compatible desktop browser (the runtime project's documented minimums are Chrome/Edge 137+ or Firefox 153+). Mobile-browser support is not assumed. Some games' Ruby/RGSS scripts may need conversion for the runtime's mruby environment. The single-file XP/VX adapter is experimental and has not been validated against a complete commercial game here.
+The XP/VX one-file export embeds the supplied WebAssembly engine and game files. It requires a compiled mkxp-web-jspi runtime ZIP containing the runtime index, mkxp.js, mkxp.wasm, the loader scripts, and gameasync/rgss.rb. The runtime uses JSPI and requires a compatible desktop browser. Some games' Ruby/RGSS scripts need conversion for mruby. VX Ace browser export is not supported.
 
 ## Important limitations
 
 - This is an alpha, not a universal EXE-to-browser compiler. Native Windows code cannot be automatically converted into browser code.
 - Enigma extraction currently handles the standard uncompressed VFS format. aPLib-compressed and legacy EVB variants are not yet handled.
-- VX Ace browser export is not supported by the current web adapter.
 - RPG Maker 2000/2003 are detected but do not yet have an integrated export adapter.
-- If the browser does not support streamed save-to-file, the single-file builder limits its in-memory fallback to projects estimated at 64 MiB or less to reduce the risk of tab crashes.
-- PortMaster runtime graphics, audio, input, and memory use still require testing on the actual handheld. A package being generated does not prove it boots.
+- Without streamed saving, the in-memory single-file fallback is limited to projects estimated at 64 MiB or less.
+- PortMaster runtime graphics, audio, input, and memory use require testing on the actual handheld.
 
 ## How to use
 
-1. Download `Game2Web_Alpha_0.5.html`.
+1. Download Game2Web_Alpha_0.6.html.
 2. Open it in a modern desktop browser.
-3. Import a game folder or ZIP. For a standard supported Enigma package, import the EXE.
-4. Check the engine detection report and choose an available export.
-5. For XP/VX browser or single-file exports, select your compiled mkxp-web-jspi runtime ZIP first.
+3. Import a game folder or ZIP. For a supported Enigma package, import the EXE.
+4. Choose the required export. XP/VX browser and single-file exports need the compiled runtime ZIP first.
 
 ## Runtime references
 
@@ -48,4 +47,4 @@ The runtime project uses JSPI. Use a compatible desktop browser (the runtime pro
 - XP/VX/VX Ace native runtime: https://github.com/mkxp-z/mkxp-z
 - RPG Maker 2000/2003 engine: https://github.com/EasyRPG/Player
 
-Game files and third-party runtimes are not bundled. Only export games and assets you are authorized to use.
+Game files and third-party runtimes are not bundled. Use only games and runtimes you are authorized to use.
